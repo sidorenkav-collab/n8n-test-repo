@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/*
+ * Colours are declared as tokens on :root so the whole palette exists in the
+ * light theme, and only the values are swapped for dark. Nothing gets its only
+ * definition inside the media query.
+ */
+:root {
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --foreground: #14181f;
+  --muted: #5d6672;
+  --accent: #1f6feb;
+  --danger: #c0392b;
+  --warning: #9a6700;
+  --warning-bg: #fff8e5;
+  --ok: #1a7f52;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1216;
+    --surface: #171b21;
+    --border: #2a3038;
+    --foreground: #e8ecf1;
+    --muted: #9aa4b1;
+    --accent: #5a9bff;
+    --danger: #ff6b5b;
+    --warning: #e3b341;
+    --warning-bg: #2b2413;
+    --ok: #46c08a;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-ok: var(--ok);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Amounts line up column-wise only with tabular figures. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

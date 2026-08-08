@@ -1,0 +1,65 @@
+// SQLite keeps the whole app self-contained: no external service to provision,
+// and the file can be backed up by copying it.
+//
+// Every monetary column is an integer number of kopiykas — see src/lib/money.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// The taxpayer. A single row, since the app serves one ФОП at a time.
+model Profile {
+  id         Int      @id @default(1)
+  /// Full name as it appears in the register.
+  name       String   @default("")
+  /// Реєстраційний номер облікової картки платника податків (ІПН).
+  taxNumber  String   @default("")
+  /// Group of the simplified system: 1, 2 or 3.
+  group      Int      @default(3)
+  /// "5%" or "3%+vat"; only meaningful for group 3.
+  group3Rate String   @default("5%")
+  /// Rate set by the local council as a fraction; null means the statutory maximum.
+  localRate  Float?
+  /// Pensioners by age and persons with disabilities do not pay ЄСВ for themselves.
+  esvExempt  Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+}
+
+/// A single receipt of income, recorded on the date the money arrived —
+/// the simplified system taxes income on a cash basis.
+model Income {
+  id          Int      @id @default(autoincrement())
+  /// Date the funds were received.
+  receivedAt  DateTime
+  /// Net amount in kopiykas, excluding VAT for VAT payers.
+  amount      Int
+  /// Who paid, free-form.
+  payer       String   @default("")
+  /// What it was for.
+  description String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([receivedAt])
+}
+
+/// A payment made to the budget, used to mark accruals as settled.
+model Payment {
+  id          Int      @id @default(autoincrement())
+  /// One of the TaxKind values: "single-tax", "esv", "military-levy".
+  kind        String
+  /// Amount paid, in kopiykas.
+  amount      Int
+  /// Date of the payment order.
+  paidAt      DateTime
+  /// First day of the period the payment covers, used to match it to an accrual.
+  periodStart DateTime
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([kind, periodStart])
+}
